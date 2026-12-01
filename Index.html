@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CROSS ME — Bridge Crossing Challenge (Queue + Stack)</title>
+  <style>
+    :root {
+      --bg-sky: #bce6ff;
+      --frame-border: #1e293b;
+      --orange: #ff7a1a;
+      --orange-dark: #c95100;
+      --panel-cream: #fff8e7;
+      --queue-cream: #fef3c7;
+      --green-btn: #22c55e;
+      --green-dark: #15803d;
+      --blue-btn: #38bdf8;
+      --blue-dark: #0369a1;
+      --pop-btn: #fb923c;
+      --pop-dark: #c2410c;
+      --rear-btn: #a78bfa;
+      --rear-dark: #6d28d9;
+      --danger-red: #ef4444;
+      --text: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #93c5fd, #dbeafe);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app-frame {
+      width: 100%;
+      max-width: 1120px;
+      background: var(--bg-sky);
+      border: 4px solid var(--frame-border);
+      border-radius: 26px;
+      padding: 18px 22px 22px;
+      box-shadow: 0 12px 0 var(--frame-border), 0 20px 35px rgba(0, 0, 0, 0.22);
+    }
+
+    /* Header */
+    .top-bar {
+      display: grid;
+      grid-template-columns: 170px 1fr 170px;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .btn-pill {
+      background: #fff;
+      border: 3px solid var(--frame-border);
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--frame-border);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .btn-pill:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--frame-border);
+    }
+
+    .title-banner {
+      background: var(--orange);
+      border: 3.5px solid var(--frame-border);
+      border-radius: 999px;
+      padding: 8px 24px;
+      text-align: center;
+      font-size: clamp(1.3rem, 3vw, 2rem);
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: 2px;
+      text-shadow: 2px 2px 0 var(--frame-border);
+      box-shadow: 0 5px 0 var(--frame-border);
+    }
+
+    .score-pill {
+      background: #fff;
+      border: 3px solid var(--frame-border);
+      border-radius: 14px;
+      padding: 7px 12px;
+      text-align: center;
+      font-weight: 900;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 0 var(--frame-border);
+    }
+
+    /* Home Screen */
+    .home-screen {
+      background: var(--panel-cream);
+      border: 4px solid var(--frame-border);
+      border-radius: 20px;
+      padding: 28px;
+      text-align: center;
+    }
+
+    .home-screen h2 {
+      margin: 0 0 10px;
+      font-size: 1.7rem;
+    }
+
+    .home-screen p {
+      max-width: 740px;
+      margin: 0 auto 22px;
+      line-height: 1.55;
+      font-size: 1rem;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+      text-align: left;
+    }
+
+    .rule-card {
+      background: #fff;
+      border: 2.5px solid var(--frame-border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .rule-card strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--orange-dark);
+    }
+
+    .start-btn {
+      background: var(--green-btn);
+      color: #fff;
+      border: 3.5px solid var(--frame-border);
+      border-radius: 16px;
+      padding: 14px 34px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 var(--green-dark);
+    }
+
+    .start-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 var(--green-dark);
+    }
+
+    /* Game Layout */
+    .game-layout {
+      display: grid;
+      grid-template-columns: 1fr 295px;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 920px) {
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
+      .top-bar {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+    }
+
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .canvas-card {
+      background: #dff2ff;
+      border: 4px solid var(--frame-border);
+      border-radius: 20px;
+      padding: 10px;
+      box-shadow: 0 5px 0 var(--frame-border);
+      position: relative;
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+    }
+
+    /* Queue Strip */
+    .queue-box {
+      background: var(--queue-cream);
+      border: 4px solid var(--frame-border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow: 0 5px 0 var(--frame-border);
+    }
+
+    .queue-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: 900;
+      font-size: 0.92rem;
+      color: #92400e;
+    }
+
+    .queue-slots {
+      display: flex;
+      gap: 10px;
+      min-height: 92px;
+      align-items: flex-end;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .person-card {
+      flex: 0 0 82px;
+      background: #fff;
+      border: 2.5px solid var(--frame-border);
+      border-radius: 12px;
+      padding: 6px 4px;
+      text-align: center;
+      position: relative;
+      transition: transform 0.15s ease;
+    }
+
+    .person-card.front {
+      border-color: var(--green-dark);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.35);
+      transform: translateY(-3px);
+    }
+
+    .person-card.heavy {
+      background: #ffedd5;
+      border-color: #c2410c;
+    }
+
+    .id-badge {
+      display: inline-block;
+      background: #4f46e5;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .person-card.heavy .id-badge {
+      background: var(--orange);
+    }
+
+    .front-tag {
+      position: absolute;
+      top: -9px;
+      right: -4px;
+      background: var(--green-btn);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 6px;
+      border: 1.5px solid var(--frame-border);
+    }
+
+    .weight-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      margin-top: 2px;
+      color: #475569;
+    }
+
+    .person-card.heavy .weight-label {
+      color: #dc2626;
+    }
+
+    /* Stack Side Panel */
+    .stack-panel {
+      background: var(--panel-cream);
+      border: 4px solid var(--frame-border);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 6px 0 var(--frame-border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .stack-header {
+      background: var(--orange);
+      color: #fff;
+      border: 3px solid var(--frame-border);
+      border-radius: 999px;
+      padding: 7px;
+      text-align: center;
+      font-weight: 900;
+      letter-spacing: 1px;
+      font-size: 1.05rem;
+      text-shadow: 1.5px 1.5px 0 var(--frame-border);
+    }
+
+    .status-msg {
+      background: #e0f2fe;
+      border: 2px solid var(--frame-border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-align: center;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stack-slot-area {
+      flex: 1;
+      min-height: 195px;
+      border: 3px dashed #b45309;
+      border-radius: 16px;
+      background: #fffbeb;
+      padding: 10px;
+      display: flex;
+      flex-direction: column-reverse;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stack-empty-text {
+      text-align: center;
+      color: #92400e;
+      font-weight: 800;
+    }
+
+    .stack-empty-text small {
+      display: block;
+      font-weight: 600;
+      font-size: 0.78rem;
+      margin-top: 4px;
+    }
+
+    .stack-item {
+      width: 100%;
+      background: #fed7aa;
+      border: 2.5px solid var(--frame-border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+    }
+
+    .stack-item.top {
+      background: #fdba74;
+      box-shadow: 0 0 0 2px #ea580c;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .ctrl-btn {
+      border: 3px solid var(--frame-border);
+      border-radius: 12px;
+      padding: 11px 8px;
+      font-weight: 900;
+      font-size: 0.92rem;
+      color: #fff;
+      cursor: pointer;
+      text-shadow: 1.5px 1.5px 0 var(--frame-border);
+      transition: transform 0.08s ease;
+    }
+
+    .ctrl-btn:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-cross {
+      background: var(--green-btn);
+      box-shadow: 0 4px 0 var(--green-dark);
+    }
+
+    .btn-push {
+      background: var(--blue-btn);
+      box-shadow: 0 4px 0 var(--blue-dark);
+    }
+
+    .btn-pop {
+      background: var(--pop-btn);
+      box-shadow: 0 4px 0 var(--pop-dark);
+    }
+
+    .btn-rear {
+      background: var(--rear-btn);
+      box-shadow: 0 4px 0 var(--rear-dark);
+    }
+
+    /* End Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 30;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--panel-cream);
+      border: 4px solid var(--frame-border);
+      border-radius: 22px;
+      padding: 26px;
+      max-width: 450px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 8px 0 var(--frame-border);
+    }
+
+    .modal-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.65rem;
+    }
+
+    .summary-box {
+      background: #fff;
+      border: 2.5px solid var(--frame-border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin: 14px 0 20px;
+      text-align: left;
+      line-height: 1.7;
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <button class="btn-pill" id="homeBtn">HOME SCREEN</button>
+      <div class="title-banner">CROSS ME</div>
+      <div class="score-pill">Score: <span id="scoreDisplay">0</span></div>
+    </div>
+
+    <!-- Home Screen -->
+    <section class="home-screen" id="homeScreen">
+      <h2>Bridge Crossing Challenge (Queue + Stack)</h2>
+      <p>
+        Seven people are waiting on the left bank to cross a fragile rope bridge to the right bank.
+        Manage them using a <strong>FIFO Queue</strong> and a temporary <strong>LIFO Stack</strong> so everyone
+        crosses safely before bridge health hits <strong>0%</strong>!
+      </p>
+      <div class="rules-grid">
+        <div class="rule-card">
+          <strong>1. FIFO Queue (CROSS)</strong>
+          Only the person at the <strong>FRONT</strong> of the queue can cross or be pushed onto the stack.
+        </div>
+        <div class="rule-card">
+          <strong>2. Bridge Damage</strong>
+          A <strong>Normal</strong> person reduces bridge health by <strong>5%</strong>. A <strong>Heavy</strong> person
+          reduces it by <strong>50%</strong>!
+        </div>
+        <div class="rule-card">
+          <strong>3. Temporary Stack (PUSH / POP)</strong>
+          Push a heavy person onto the stack so lighter people can cross first, then <strong>POP</strong> them back to the rear of the queue.
+        </div>
+        <div class="rule-card">
+          <strong>4. Move to Rear (REAR)</strong>
+          Send the front person directly to the back of the queue (costs a small efficiency penalty compared to using the stack).
+        </div>
+      </div>
+      <button class="start-btn" id="startBtn">START GAME</button>
+    </section>
+
+    <!-- Game Screen -->
+    <section class="game-layout hidden" id="gameScreen">
+      <div class="left-column">
+        <div class="canvas-card">
+          <canvas id="bridgeCanvas" width="720" height="320"></canvas>
+        </div>
+
+        <div class="queue-box">
+          <div class="queue-header">
+            <span>QUEUE (FIFO) — Front on Left</span>
+            <span>Crossed: <strong id="crossedCount">0</strong> / 7</span>
+          </div>
+          <div class="queue-slots" id="queueContainer"></div>
+        </div>
+      </div>
+
+      <aside class="stack-panel">
+        <div class="stack-header">STACK (LIFO)</div>
+        <div class="status-msg" id="statusMsg">Front person P1 is ready at the bridge.</div>
+
+        <div class="stack-slot-area" id="stackContainer">
+          <div class="stack-empty-text">
+            EMPTY
+            <small>heavy waits here</small>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <button class="ctrl-btn btn-cross" id="crossBtn">CROSS</button>
+          <button class="ctrl-btn btn-push" id="pushBtn">PUSH</button>
+          <button class="ctrl-btn btn-pop" id="popBtn">POP</button>
+          <button class="ctrl-btn btn-rear" id="rearBtn">REAR</button>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <!-- Result Modal -->
+  <div class="modal-backdrop" id="resultModal">
+    <div class="modal-card">
+      <h3 id="modalTitle">Victory!</h3>
+      <p id="modalSubtitle"></p>
+      <div class="summary-box" id="modalSummary"></div>
+      <button class="start-btn" id="playAgainBtn">PLAY AGAIN</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("bridgeCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const homeScreen = document.getElementById("homeScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const resultModal = document.getElementById("resultModal");
+
+    const scoreDisplay = document.getElementById("scoreDisplay");
+    const crossedCountEl = document.getElementById("crossedCount");
+    const queueContainer = document.getElementById("queueContainer");
+    const stackContainer = document.getElementById("stackContainer");
+    const statusMsg = document.getElementById("statusMsg");
+
+    const crossBtn = document.getElementById("crossBtn");
+    const pushBtn = document.getElementById("pushBtn");
+    const popBtn = document.getElementById("popBtn");
+    const rearBtn = document.getElementById("rearBtn");
+
+    // 7 people with distinct shirt colors & one heavy person (P5 by default, or randomized)
+    const SHIRT_COLORS = ["#3b82f6", "#ec4899", "#8b5cf6", "#14b8a6", "#f97316", "#22c55e", "#ef4444"];
+
+    let queue = [];
+    let stack = [];
+    let crossedPeople = [];
+    let bridgeHealth = 100;
+    let score = 0;
+    let stackUsedForHeavy = false;
+    let rearMoves = 0;
+    let isAnimating = false;
+    let gameOver = false;
+
+    // Animation state for person walking across bridge
+    let walker = null; // { person, progress: 0..1, willBreak: boolean }
+    let bridgeBroken = false;
+    let waveOffset = 0;
+
+    function initGame() {
+      // Create 7 people; P5 is Heavy (50% damage), others are Normal (5% damage)
+      queue = Array.from({ length: 7 }, (_, i) => {
+        const idNum = i + 1;
+        const isHeavy = idNum === 5;
+        return {
+          id: `P${idNum}`,
+          type: isHeavy ? "heavy" : "normal",
+          damage: isHeavy ? 50 : 5,
+          color: SHIRT_COLORS[i]
+        };
+      });
+
+      stack = [];
+      crossedPeople = [];
+      bridgeHealth = 100;
+      score = 0;
+      stackUsedForHeavy = false;
+      rearMoves = 0;
+      isAnimating = false;
+      gameOver = false;
+      walker = null;
+      bridgeBroken = false;
+
+      resultModal.classList.remove("show");
+      setStatus("P1 is at the front of the Queue. Watch out for Heavy P5 (50%)!");
+      renderUI();
+    }
+
+    function setStatus(msg) {
+      statusMsg.textContent = msg;
+    }
+
+    function updateButtons() {
+      const busy = isAnimating || gameOver;
+      crossBtn.disabled = busy || queue.length === 0;
+      pushBtn.disabled = busy || queue.length === 0 || stack.length >= 3;
+      popBtn.disabled = busy || stack.length === 0;
+      rearBtn.disabled = busy || queue.length <= 1;
+    }
+
+    function renderUI() {
+      scoreDisplay.textContent = score;
+      crossedCountEl.textContent = crossedPeople.length;
+
+      // Render FIFO Queue
+      queueContainer.innerHTML = "";
+      if (queue.length === 0) {
+        queueContainer.innerHTML = `<div style="padding: 18px; font-weight: 800; color: #92400e;">Queue is empty!</div>`;
+      } else {
+        queue.forEach((p, idx) => {
+          const card = document.createElement("div");
+          card.className = `person-card${idx === 0 ? " front" : ""}${p.type === "heavy" ? " heavy" : ""}`;
+          card.innerHTML = `
+            ${idx === 0 ? `<span class="front-tag">FRONT</span>` : ""}
+            <div class="id-badge">${p.id}</div>
+            ${miniAvatarSVG(p)}
+            <div class="weight-label">${p.type === "heavy" ? "HEAVY 50%" : "Normal 5%"}</div>
+          `;
+          queueContainer.appendChild(card);
+        });
+      }
+
+      // Render LIFO Stack
+      stackContainer.innerHTML = "";
+      if (stack.length === 0) {
+        stackContainer.innerHTML = `
+          <div class="stack-empty-text">
+            EMPTY
+            <small>heavy waits here</small>
+          </div>
+        `;
+      } else {
+        stack.forEach((p, idx) => {
+          const isTop = idx === stack.length - 1;
+          const item = document.createElement("div");
+          item.className = `stack-item${isTop ? " top" : ""}`;
+          item.innerHTML = `
+            <span>${p.id} (${p.type === "heavy" ? "Heavy 50%" : "Normal 5%"})</span>
+            <span style="font-size:0.75rem; background:#1e293b; color:#fff; padding:2px 6px; border-radius:6px;">
+              ${isTop ? "TOP" : `#${idx + 1}`}
+            </span>
+          `;
+          stackContainer.appendChild(item);
+        });
+      }
+
+      updateButtons();
+    }
+
+    function miniAvatarSVG(person) {
+      const scale = person.type === "heavy" ? 1.15 : 0.95;
+      return `
+        <svg width="42" height="44" viewBox="0 0 42 44" style="transform: scale(${scale}); display:block; margin: 0 auto;">
+          <circle cx="21" cy="12" r="8" fill="#fed7aa" stroke="#1e293b" stroke-width="2"/>
+          <path d="M13 11 Q21 2 29 11" fill="#1e293b"/>
+          <circle cx="18.5" cy="12" r="1.2" fill="#1e293b"/>
+          <circle cx="23.5" cy="12" r="1.2" fill="#1e293b"/>
+          <rect x="13" y="21" width="16" height="13" rx="4" fill="${person.color}" stroke="#1e293b" stroke-width="2"/>
+          <line x1="17" y1="34" x2="17" y2="41" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="25" y1="34" x2="25" y2="41" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    // Action 1: CROSS (Dequeue front person and walk across bridge)
+    crossBtn.addEventListener("click", () => {
+      if (isAnimating || gameOver || queue.length === 0) return;
+
+      const person = queue.shift();
+      const willBreak = bridgeHealth - person.damage <= 0;
+      isAnimating = true;
+      walker = { person, progress: 0, willBreak };
+      setStatus(`${person.id} (${person.type.toUpperCase()}) is crossing the bridge (-${person.damage}% health)...`);
+      renderUI();
+    });
+
+    // Action 2: PUSH (Dequeue front person and push onto LIFO Stack)
+    pushBtn.addEventListener("click", () => {
+      if (isAnimating || gameOver || queue.length === 0) return;
+      const person = queue.shift();
+      stack.push(person);
+      if (person.type === "heavy") {
+        stackUsedForHeavy = true;
+        setStatus(`Smart move! ${person.id} (HEAVY) pushed onto Stack so others can cross safely.`);
+      } else {
+        setStatus(`${person.id} pushed onto temporary Stack.`);
+      }
+      renderUI();
+    });
+
+    // Action 3: POP (Pop top person from Stack and enqueue at REAR of Queue)
+    popBtn.addEventListener("click", () => {
+      if (isAnimating || gameOver || stack.length === 0) return;
+      const person = stack.pop();
+      queue.push(person);
+      setStatus(`${person.id} popped from Stack and enqueued at the REAR of the queue.`);
+      renderUI();
+    });
+
+    // Action 4: REAR (Dequeue front person and enqueue directly at REAR)
+    rearBtn.addEventListener("click", () => {
+      if (isAnimating || gameOver || queue.length <= 1) return;
+      const person = queue.shift();
+      queue.push(person);
+      rearMoves++;
+      setStatus(`${person.id} moved to the REAR of the queue.`);
+      renderUI();
+    });
+
+    function finishCrossing() {
+      const { person, willBreak } = walker;
+      bridgeHealth = Math.max(0, bridgeHealth - person.damage);
+      walker = null;
+      isAnimating = false;
+
+      if (willBreak || bridgeHealth <= 0) {
+        bridgeBroken = true;
+        gameOver = true;
+        setStatus(`OH NO! ${person.id} was too heavy for the remaining bridge health!`);
+        renderUI();
+        setTimeout(() => showEndModal(false), 650);
+        return;
+      }
+
+      crossedPeople.push(person);
+      score += person.type === "heavy" ? 250 : 100;
+      setStatus(`${person.id} reached the right bank! Bridge health: ${bridgeHealth}%.`);
+      renderUI();
+
+      // Check win condition: all 7 people crossed safely
+      if (crossedPeople.length === 7) {
+        gameOver = true;
+        const healthBonus = bridgeHealth * 10;
+        const stackBonus = stackUsedForHeavy && rearMoves === 0 ? 300 : stackUsedForHeavy ? 150 : 0;
+        score += healthBonus + stackBonus;
+        renderUI();
+        setTimeout(() => showEndModal(true, healthBonus, stackBonus), 450);
+      }
+    }
+
+    function showEndModal(won, healthBonus = 0, stackBonus = 0) {
+      const titleEl = document.getElementById("modalTitle");
+      const subEl = document.getElementById("modalSubtitle");
+      const sumEl = document.getElementById("modalSummary");
+
+      if (won) {
+        titleEl.textContent = "Everyone Crossed Safely!";
+        titleEl.style.color = "#15803d";
+        subEl.textContent = "You mastered FIFO Queue & LIFO Stack coordination!";
+        sumEl.innerHTML = `
+          <div>People Crossed: 7 / 7</div>
+          <div>Remaining Bridge Health: ${bridgeHealth}% (+${healthBonus} pts)</div>
+          <div>Stack Efficiency Bonus: +${stackBonus} pts</div>
+          <div style="margin-top:6px; font-size:1.1rem; color:#c2410c;">Final Score: ${score}</div>
+        `;
+      } else {
+        titleEl.textContent = "Bridge Collapsed — Game Over!";
+        titleEl.style.color = "#dc2626";
+        subEl.textContent = "Bridge health reached 0%. Use the Stack to hold the heavy person until the end!";
+        sumEl.innerHTML = `
+          <div>People Crossed Safely: ${crossedPeople.length} / 7</div>
+          <div>Remaining Bridge Health: 0%</div>
+          <div>Score Earned: ${score}</div>
+        `;
+      }
+      resultModal.classList.add("show");
+    }
+
+    // Canvas Rendering (Banks, Water, Rope Bridge, Health Bar, Characters)
+    function drawScene() {
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // Sky & Clouds
+      ctx.fillStyle = "#bce6ff";
+      ctx.fillRect(0, 0, W, H);
+      drawCloud(150, 72, 0.9);
+      drawCloud(480, 62, 1.0);
+
+      // Water with animated waves
+      waveOffset += 0.04;
+      ctx.fillStyle = "#0ea5e9";
+      ctx.fillRect(140, 195, 440, 125);
+      ctx.strokeStyle = "#e0f2fe";
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      for (let row = 0; row < 2; row++) {
+        const wy = 235 + row * 38;
+        for (let wx = 165; wx < 550; wx += 75) {
+          const shift = Math.sin(waveOffset + wx * 0.05 + row) * 5;
+          ctx.beginPath();
+          ctx.moveTo(wx + shift, wy);
+          ctx.quadraticCurveTo(wx + 12 + shift, wy - 7, wx + 24 + shift, wy);
+          ctx.quadraticCurveTo(wx + 36 + shift, wy - 7, wx + 48 + shift, wy);
+          ctx.stroke();
+        }
+      }
+
+      // Left and Right Cliffs
+      drawCliff(0, 165, 145, 155);
+      drawCliff(575, 165, 145, 155);
+
+      // Bridge Health Bar at Top
+      drawHealthBar();
+
+      // Rope Bridge
+      drawBridge();
+
+      // Next person waiting on left bank (front of queue)
+      if (queue.length > 0) {
+        const frontP = queue[0];
+        drawCharacter(85, 165, frontP, frontP.type === "heavy" ? "HEAVY 50%" : `${frontP.id} NEXT`);
+      }
+
+      // People who safely reached the right bank (show up to last 3 cleanly)
+      const visibleRight = crossedPeople.slice(-3);
+      visibleRight.forEach((p, idx) => {
+        drawCharacter(615 + idx * 34, 165, p, null, 0.85);
+      });
+
+      // Walking person on bridge
+      if (walker) {
+        walker.progress += 0.015;
+        const t = Math.min(1, walker.progress);
+        const startX = 115;
+        const endX = 595;
+        const wx = startX + (endX - startX) * t;
+        const sag = Math.sin(t * Math.PI) * 14;
+        const fallOffset = walker.willBreak && t > 0.55 ? (t - 0.55) * 260 : 0;
+        const wy = 166 + sag + fallOffset;
+
+        drawCharacter(wx, wy, walker.person, walker.person.id);
+
+        if (walker.progress >= 1) {
+          finishCrossing();
+        }
+      }
+
+      requestAnimationFrame(drawScene);
+    }
+
+    function drawCloud(x, y, s) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(s, s);
+      ctx.fillStyle = "rgba(255,255,255,0.88)";
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, 0, Math.PI * 2);
+      ctx.arc(22, -6, 26, 0, Math.PI * 2);
+      ctx.arc(46, 0, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCliff(x, y, w, h) {
+      ctx.fillStyle = "#854d0e";
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 3.5;
+      ctx.strokeRect(x, y, w, h);
+
+      // Grass top
+      ctx.fillStyle = "#22c55e";
+      ctx.fillRect(x, y, w, 18);
+      ctx.strokeRect(x, y, w, 18);
+    }
+
+    function drawHealthBar() {
+      const barX = 240;
+      const barY = 24;
+      const barW = 280;
+      const barH = 26;
+
+      // Heart Icon
+      ctx.fillStyle = "#ef4444";
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(212, 46);
+      ctx.bezierCurveTo(194, 32, 198, 16, 212, 26);
+      ctx.bezierCurveTo(226, 16, 230, 32, 212, 46);
+      ctx.fill();
+      ctx.stroke();
+
+      // Bar container
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.roundRect(barX, barY, barW, barH, 13);
+      ctx.fill();
+      ctx.stroke();
+
+      // Filled health
+      const fillW = Math.max(0, (bridgeHealth / 100) * (barW - 6));
+      if (fillW > 0) {
+        ctx.fillStyle = bridgeHealth > 50 ? "#22c55e" : bridgeHealth > 20 ? "#f59e0b" : "#ef4444";
+        ctx.beginPath();
+        ctx.roundRect(barX + 3, barY + 3, fillW, barH - 6, 10);
+        ctx.fill();
+      }
+
+      // Percentage label
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "900 14px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`${bridgeHealth}%`, barX + barW / 2, barY + 18);
+
+      ctx.font = "800 13px sans-serif";
+      ctx.fillText("Bridge health", barX + barW / 2, barY + 44);
+    }
+
+    function drawBridge() {
+      const leftX = 145;
+      const rightX = 575;
+      const deckY = 168;
+
+      if (bridgeBroken) {
+        // Broken hanging halves
+        ctx.strokeStyle = "#78350f";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(leftX, deckY);
+        ctx.lineTo(leftX + 110, deckY + 85);
+        ctx.moveTo(rightX, deckY);
+        ctx.lineTo(rightX - 110, deckY + 85);
+        ctx.stroke();
+        return;
+      }
+
+      // Sag increases as health drops or heavy person walks
+      const extraSag = walker && walker.person.type === "heavy" ? 14 : 0;
+      const sag = (100 - bridgeHealth) * 0.14 + extraSag;
+
+      // Top handrails
+      ctx.strokeStyle = "#78350f";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(leftX, deckY - 26);
+      ctx.quadraticCurveTo((leftX + rightX) / 2, deckY - 12 + sag, rightX, deckY - 26);
+      ctx.stroke();
+
+      // Wooden planks
+      const planks = 13;
+      const span = rightX - leftX;
+      for (let i = 0; i < planks; i++) {
+        const t = (i + 0.5) / planks;
+        const px = leftX + t * span;
+        const py = deckY + Math.sin(t * Math.PI) * sag;
+
+        // Vertical rope hanger
+        ctx.strokeStyle = "#92400e";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(px, py - 24);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        // Plank rectangle
+        ctx.fillStyle = "#f59e0b";
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 2;
+        ctx.fillRect(px - 13, py - 4, 26, 10);
+        ctx.strokeRect(px - 13, py - 4, 26, 10);
+      }
+    }
+
+    function drawCharacter(x, footY, person, badgeText = null, baseScale = 1) {
+      const scale = (person.type === "heavy" ? 1.24 : 1.0) * baseScale;
+      ctx.save();
+      ctx.translate(x, footY);
+      ctx.scale(scale, scale);
+
+      // Legs
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-6, -14);
+      ctx.lineTo(-6, -2);
+      ctx.moveTo(6, -14);
+      ctx.lineTo(6, -2);
+      ctx.stroke();
+
+      // Torso
+      ctx.fillStyle = person.color;
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(-12, -34, 24, 21, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Head
+      ctx.fillStyle = "#fed7aa";
+      ctx.beginPath();
+      ctx.arc(0, -45, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Hair
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.arc(0, -47, 11, Math.PI, Math.PI * 2);
+      ctx.fill();
+
+      // Eyes
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.arc(-3.5, -45, 1.5, 0, Math.PI * 2);
+      ctx.arc(3.5, -45, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Optional floating pill badge
+      if (badgeText) {
+        ctx.fillStyle = person.type === "heavy" ? "#ef4444" : "#2563eb";
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-36, -76, 72, 18, 9);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#fff";
+        ctx.font = "900 10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(badgeText, 0, -64);
+      }
+
+      ctx.restore();
+    }
+
+    // Navigation & Buttons
+    document.getElementById("startBtn").addEventListener("click", () => {
+      homeScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      initGame();
+    });
+
+    document.getElementById("homeBtn").addEventListener("click", () => {
+      resultModal.classList.remove("show");
+      gameScreen.classList.add("hidden");
+      homeScreen.classList.remove("hidden");
+    });
+
+    document.getElementById("playAgainBtn").addEventListener("click", () => {
+      initGame();
+    });
+
+    // Start render loop
+    initGame();
+    requestAnimationFrame(drawScene);
+  </script>
+</body>
+</html>
